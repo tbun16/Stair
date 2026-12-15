@@ -1,0 +1,579 @@
+# Rule catalogue: stairs in office buildings, Baden-Württemberg
+#
+# Verification levels (see docs/rules/VERIFICATION.md):
+#   official-text  compared with the official published text (LBO BW, GBl. 2026 Nr. 44)
+#   secondary      taken from a reputable secondary source (insurer / authority summaries)
+#   unverified     from professional literature / memory; MUST be checked before permit use
+# approvedBy/approvedOn: sign-off by the office's rule owner. Null = not yet approved.
+#
+# DIN standards are copyrighted: only numbers and clause references are stored here, never DIN text.
+# Lengths in mm, angles in degrees.
+
+id: bw-office
+version: 0.1.0
+description: Treppen in Bürogebäuden in Baden-Württemberg (LBO BW 2026, VwV TB BW, ASR, DIN 18065, DIN 18040-1)
+
+tolerances:
+  riserHeight: 5
+  going: 5
+  source: "DIN 18065:2020-08, Toleranzen für Steigung und Auftritt (Wert aus Fachliteratur)"
+  sourceLevel: unverified
+
+rules:
+  # ---------------------------------------------------------------- LBO BW
+  - id: lbo.28.4.width
+    title: Nutzbare Breite notwendiger Treppen
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28 Abs. 4 Satz 1
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "Die nutzbare Breite notwendiger Treppen muss mindestens 1 m, bei Treppen in Wohngebäuden der Gebäudeklassen 1 und 2 mindestens 0,8 m betragen."
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { fact: role, op: eq, value: required }
+    check: { type: range, metric: clearWidth, min: 1000 }
+    severity: error
+    message: Notwendige Treppen in Bürogebäuden brauchen eine nutzbare Breite von mindestens 1,00 m (Läufe und Absätze).
+
+  - id: lbo.28.5.handrail
+    title: Mindestens ein fester, griffsicherer Handlauf
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28 Abs. 5
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "Treppen müssen mindestens einen festen und griffsicheren Handlauf haben. Dies gilt nicht für Treppen [...] 3. mit nicht mehr als fünf Stufen"
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null, note: "Weitere Ausnahmen (Abs. 5 Nr. 1, 2, 4) nicht modelliert; Stufen = Steigungen angenommen" }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { fact: totalRisers, op: gt, value: 5 }
+    check: { type: range, metric: handrailSides, min: 1 }
+    severity: error
+    message: Treppen mit mehr als fünf Stufen brauchen mindestens einen festen und griffsicheren Handlauf.
+
+  - id: lbo.28.6.door-landing
+    title: Treppenabsatz zwischen Tür und Treppe
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28 Abs. 6
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "Zwischen Treppe und Tür ist in diesen Fällen ein Treppenabsatz anzuordnen, der mindestens so tief sein muss, wie die Tür breit ist."
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    check: { type: equals, metric: doorLandingOk, value: true }
+    severity: error
+    message: Schlägt eine Tür in Richtung Treppe auf, muss der Absatz davor mindestens so tief sein wie die Tür breit ist. Türen am An- und Austritt erfassen (auch wenn keine vorhanden).
+
+  - id: lbo.28.2.continuous
+    title: Notwendige Treppe in einem Zuge
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28 Abs. 2
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "Notwendige Treppen sind in einem Zuge zu allen angeschlossenen Geschossen zu führen; sie müssen mit den Treppen zum Dachraum unmittelbar verbunden sein."
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: buildingClass, op: gte, value: 4 } ] }
+    check: { type: manual, instruction: "Notwendige Treppe in einem Zuge zu allen angeschlossenen Geschossen führen und unmittelbar mit der Treppe zum Dachraum verbinden (gilt ab GK 4)." }
+    severity: error
+    message: Notwendige Treppe in einem Zuge führen.
+
+  - id: lbo.28.3.fire.gk5.non-combustible
+    title: Tragende Teile notwendiger Treppen GK 5 – nichtbrennbar
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28 Abs. 3 Satz 1 Nr. 1
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "Die tragenden Teile notwendiger Treppen müssen 1. in Gebäuden der Gebäudeklasse 5 feuerhemmend und aus nichtbrennbaren Baustoffen [...] sein."
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: buildingClass, op: eq, value: 5 } ] }
+    check: { type: equals, metric: loadBearingNonCombustible, value: true }
+    severity: error
+    message: In GK 5 müssen die tragenden Teile notwendiger Treppen aus nichtbrennbaren Baustoffen bestehen.
+
+  - id: lbo.28.3.fire.gk5.fire-retardant
+    title: Tragende Teile notwendiger Treppen GK 5 – feuerhemmend
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28 Abs. 3 Satz 1 Nr. 1
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: buildingClass, op: eq, value: 5 } ] }
+    check: { type: equals, metric: loadBearingFireRetardant, value: true }
+    severity: error
+    message: In GK 5 müssen die tragenden Teile notwendiger Treppen zusätzlich feuerhemmend sein.
+
+  - id: lbo.28.3.fire.gk4
+    title: Tragende Teile notwendiger Treppen GK 4 – nichtbrennbar
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28 Abs. 3 Satz 1 Nr. 2
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "2. in Gebäuden der Gebäudeklasse 4 aus nichtbrennbaren Baustoffen"
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: buildingClass, op: eq, value: 4 } ] }
+    check: { type: equals, metric: loadBearingNonCombustible, value: true }
+    severity: error
+    message: In GK 4 müssen die tragenden Teile notwendiger Treppen aus nichtbrennbaren Baustoffen bestehen.
+
+  - id: lbo.28.3.fire.gk3
+    title: Tragende Teile notwendiger Treppen GK 3 – nichtbrennbar oder feuerhemmend
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28 Abs. 3 Satz 1 Nr. 3
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "3. in Gebäuden der Gebäudeklasse 3 aus nichtbrennbaren Baustoffen oder feuerhemmend"
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    # Applies only if not already non-combustible; then fire-retardant is required.
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: buildingClass, op: eq, value: 3 }, { fact: loadBearingNonCombustible, op: eq, value: false } ] }
+    check: { type: equals, metric: loadBearingFireRetardant, value: true }
+    severity: error
+    message: In GK 3 müssen die tragenden Teile notwendiger Treppen nichtbrennbar oder feuerhemmend sein.
+
+  - id: lbo.28a.1.stairwell
+    title: Notwendiger Treppenraum
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28a Abs. 1
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "Jede notwendige Treppe muss zur Sicherstellung der Rettungswege aus den Geschossen ins Freie in einem eigenen, durchgehenden Treppenraum liegen (notwendiger Treppenraum)."
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null, note: "Ausnahmen Abs. 1 Satz 3 Nr. 2 (2 Geschosse in einer NE ≤ 200 m²) und Nr. 3 (Außentreppe) nicht modelliert" }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: buildingClass, op: gte, value: 3 } ] }
+    check: { type: equals, metric: inStairwell, value: true }
+    severity: error
+    message: Ab GK 3 muss jede notwendige Treppe in einem eigenen, durchgehenden Treppenraum liegen (Ausnahmen nach § 28a Abs. 1 Satz 3 Nr. 2 und 3 gesondert prüfen).
+
+  - id: lbo.28a.2.escape-distance
+    title: Rettungsweglänge bis zum Treppenraum
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 28a Abs. 2 Satz 1
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "Von jeder Stelle eines Aufenthaltsraumes sowie eines Kellergeschosses muss mindestens ein Ausgang in einen notwendigen Treppenraum oder ins Freie in höchstens 35 m Entfernung erreichbar sein."
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: buildingClass, op: gte, value: 3 } ] }
+    check: { type: range, metric: escapeDistance, max: 35000 }
+    severity: error
+    message: Von jeder Stelle eines Aufenthaltsraums muss ein Ausgang in den notwendigen Treppenraum oder ins Freie in höchstens 35 m erreichbar sein.
+
+  - id: lbo.28a.4.walls.gk5
+    title: Wände notwendiger Treppenräume GK 5
+    source: { doc: LBO BW, edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44), clause: § 28a Abs. 4 Nr. 1, kind: law, quote: "in Gebäuden der Gebäudeklasse 5 die Bauart von Brandwänden haben" }
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: inStairwell, op: eq, value: true }, { fact: buildingClass, op: eq, value: 5 } ] }
+    check: { type: manual, instruction: "Wände des notwendigen Treppenraums in der Bauart von Brandwänden ausführen; oberer Abschluss mit Feuerwiderstand der Decken." }
+    severity: error
+    message: Treppenraumwände GK 5 in Bauart von Brandwänden.
+
+  - id: lbo.28a.4.walls.gk4
+    title: Wände notwendiger Treppenräume GK 4
+    source: { doc: LBO BW, edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44), clause: § 28a Abs. 4 Nr. 2, kind: law, quote: "in Gebäuden der Gebäudeklasse 4 auch unter zusätzlicher mechanischer Beanspruchung hochfeuerhemmend sein" }
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: inStairwell, op: eq, value: true }, { fact: buildingClass, op: eq, value: 4 } ] }
+    check: { type: manual, instruction: "Wände des notwendigen Treppenraums hochfeuerhemmend, auch unter zusätzlicher mechanischer Beanspruchung; oberer Abschluss mit Feuerwiderstand der Decken." }
+    severity: error
+    message: Treppenraumwände GK 4 hochfeuerhemmend.
+
+  - id: lbo.28a.4.walls.gk3
+    title: Wände notwendiger Treppenräume GK 3
+    source: { doc: LBO BW, edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44), clause: § 28a Abs. 4 Nr. 3, kind: law, quote: "in Gebäuden der Gebäudeklasse 3 feuerhemmend sein" }
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: inStairwell, op: eq, value: true }, { fact: buildingClass, op: eq, value: 3 } ] }
+    check: { type: manual, instruction: "Wände des notwendigen Treppenraums feuerhemmend; oberer Abschluss mit Feuerwiderstand der Decken." }
+    severity: error
+    message: Treppenraumwände GK 3 feuerhemmend.
+
+  - id: lbo.28a.8.smoke.high
+    title: Rauchableitung Treppenraum (Höhe > 13 m)
+    source: { doc: LBO BW, edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44), clause: § 28a Abs. 8 Satz 3, kind: law, quote: "ist an der obersten Stelle eine Öffnung zur Rauchableitung mit einem freien Querschnitt von mindestens 1 m² erforderlich" }
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: inStairwell, op: eq, value: true }, { fact: heightM, op: gt, value: 13 } ] }
+    check: { type: manual, instruction: "Öffnung zur Rauchableitung ≥ 1 m² freier Querschnitt an oberster Stelle, zu öffnen vom Erdgeschoss und vom obersten Treppenabsatz. Fensterloser Treppenraum: Sicherheitsbeleuchtung (§ 28a Abs. 7)." }
+    severity: error
+    message: Rauchableitung ≥ 1 m² an oberster Stelle.
+
+  - id: lbo.28a.8.smoke.low
+    title: Belüftung/Rauchableitung Treppenraum (Höhe ≤ 13 m)
+    source: { doc: LBO BW, edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44), clause: § 28a Abs. 8 Satz 2 und 3, kind: law, quote: "in jedem oberirdischen Geschoss unmittelbar ins Freie führende Fenster mit einem freien Querschnitt von mindestens 0,5 m² erforderlich, die geöffnet werden können" }
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: inStairwell, op: eq, value: true }, { fact: heightM, op: lte, value: 13 } ] }
+    check: { type: manual, instruction: "Außenliegender Treppenraum: in jedem oberirdischen Geschoss öffenbares Fenster ≥ 0,5 m² freier Querschnitt. Innenliegender Treppenraum ohne Fenster: Öffnung zur Rauchableitung ≥ 1 m² an oberster Stelle." }
+    severity: error
+    message: Belüftung und Rauchableitung des Treppenraums nachweisen.
+
+  - id: lbo.16.4.guard-height
+    title: Umwehrung an freien Seiten – Mindesthöhe
+    source:
+      doc: LBO BW
+      edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44)
+      clause: § 16 Abs. 4 Nr. 6, Abs. 6
+      kind: law
+      url: https://www.landtag-bw.de/files/live/sites/LTBW/files/dokumente/gesetzblaetter/2026/GBl2026044.pdf
+      quote: "Nach Absatz 4 notwendige Umwehrungen und Fensterbrüstungen müssen mindestens 0,9 m hoch sein. Die Höhe darf auf 0,8 m verringert werden, wenn die Tiefe des oberen Abschlusses der Umwehrung mindestens 0,2 m beträgt."
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null, note: "Abminderung auf 0,8 m bei 0,2 m tiefem Abschluss nicht modelliert" }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { fact: fallHeight, op: gt, value: 1000 }
+    check: { type: range, metric: guardHeight, min: 900 }
+    severity: error
+    message: Freie Seiten von Läufen, Absätzen und Treppenaugen mit mehr als 1 m Absturzhöhe brauchen eine Umwehrung von mindestens 0,90 m.
+
+  - id: lbo.16.7.guard-gap
+    title: Umwehrung – Abstand zur gesicherten Fläche
+    source: { doc: LBO BW, edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44), clause: § 16 Abs. 7, kind: law, quote: "Der Abstand zwischen den Umwehrungen nach Absatz 4 und den zu sichernden Flächen darf waagerecht gemessen nicht mehr als 6 cm betragen." }
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { fact: fallHeight, op: gt, value: 1000 }
+    check: { type: range, metric: guardGap, max: 60 }
+    severity: error
+    message: Waagerechter Abstand zwischen Umwehrung und Treppe/Absatz höchstens 6 cm.
+
+  - id: lbo.16.8.guard-openings-children
+    title: Umwehrung – Öffnungen bei Kindern bis 6 Jahre
+    source: { doc: LBO BW, edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44), clause: § 16 Abs. 8, kind: law, quote: "bei vertikaler Anordnung der Brüstungselemente nicht breiter als 12 cm sein" }
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null, note: "Horizontale Elemente: bis 0,6 m Höhe max. 2 cm – nicht modelliert" }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { all: [ { fact: childrenUnder6Expected, op: eq, value: true }, { fact: fallHeight, op: gt, value: 1000 } ] }
+    check: { type: range, metric: guardOpening, max: 120 }
+    severity: error
+    message: Wo regelmäßig Kinder bis sechs Jahre sind (z. B. Betriebskita), dürfen Öffnungen in Umwehrungen höchstens 12 cm groß sein und das Überklettern nicht erleichtern.
+
+  - id: lbo.38.special-building
+    title: Sonderbau – besondere Anforderungen an Treppen möglich
+    source: { doc: LBO BW, edition: Neufassung 16.03.2026 (GBl. 2026 Nr. 44), clause: "§ 38 Abs. 1 Nr. 6, Abs. 2", kind: law, quote: "Die besonderen Anforderungen und Erleichterungen können insbesondere betreffen [...] 6. die Zahl, Anordnung und Herstellung der Treppen, Treppenräume, Flure, Aufzüge, Ausgänge und Rettungswege" }
+    verification: { sourceLevel: official-text, checkedAgainst: "GBl. 2026 Nr. 44, Volltext", approvedBy: null, approvedOn: null }
+    valid: { from: "2026-03-16" }
+    appliesWhen: { fact: isSpecialBuilding, op: eq, value: true }
+    check: { type: manual, instruction: "Sonderbau: Die Baurechtsbehörde kann besondere Anforderungen an Zahl, Anordnung und Herstellung der Treppen und Treppenräume stellen. Abgleich mit Brandschutzkonzept und Behörde dokumentieren." }
+    severity: warning
+    message: Sonderbau – Einzelfallanforderungen klären.
+
+  # ------------------------------------------- DIN 18065 (via VwV TB BW)
+  - id: din18065.riser.required
+    title: Steigung notwendiger Treppen (sonstige Gebäude)
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Tabelle 1, sonstige Gebäude, baurechtlich notwendige Treppen", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Wert aus Fachliteratur; gegen Normtext prüfen (keine DIN-Lizenz im Büro)" }
+    valid: { from: "2020-08-01" }
+    appliesWhen: { fact: role, op: eq, value: required }
+    check: { type: range, metric: riserHeight, min: 140, max: 190 }
+    severity: error
+    message: Steigung notwendiger Treppen in sonstigen Gebäuden 14–19 cm.
+
+  - id: din18065.going.required
+    title: Auftritt notwendiger Treppen (sonstige Gebäude)
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Tabelle 1, sonstige Gebäude, baurechtlich notwendige Treppen", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Wert aus Fachliteratur; gegen Normtext prüfen" }
+    valid: { from: "2020-08-01" }
+    appliesWhen: { fact: role, op: eq, value: required }
+    check: { type: range, metric: going, min: 260, max: 370 }
+    severity: error
+    message: Auftritt notwendiger Treppen in sonstigen Gebäuden 26–37 cm.
+
+  - id: din18065.riser.additional
+    title: Steigung nicht notwendiger Treppen
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Tabelle 1, baurechtlich nicht notwendige Treppen", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Wert aus Fachliteratur; gegen Normtext prüfen" }
+    valid: { from: "2020-08-01" }
+    appliesWhen: { fact: role, op: eq, value: additional }
+    check: { type: range, metric: riserHeight, max: 210 }
+    severity: error
+    message: Steigung nicht notwendiger Treppen höchstens 21 cm.
+
+  - id: din18065.going.additional
+    title: Auftritt nicht notwendiger Treppen
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Tabelle 1, baurechtlich nicht notwendige Treppen", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Wert aus Fachliteratur; gegen Normtext prüfen" }
+    valid: { from: "2020-08-01" }
+    appliesWhen: { fact: role, op: eq, value: additional }
+    check: { type: range, metric: going, min: 210 }
+    severity: error
+    message: Auftritt nicht notwendiger Treppen mindestens 21 cm.
+
+  - id: din18065.width.additional
+    title: Nutzbare Laufbreite nicht notwendiger Treppen
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Tabelle 1, baurechtlich nicht notwendige Treppen", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Wert aus Fachliteratur; gegen Normtext prüfen" }
+    valid: { from: "2020-08-01" }
+    appliesWhen: { fact: role, op: eq, value: additional }
+    check: { type: range, metric: clearWidth, min: 500 }
+    severity: error
+    message: Nutzbare Laufbreite nicht notwendiger Treppen mindestens 50 cm.
+
+  - id: din18065.step-length
+    title: Steigungsverhältnis (Schrittmaß 2s + a)
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Steigungsverhältnis", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Wert aus Fachliteratur; gegen Normtext prüfen" }
+    valid: { from: "2020-08-01" }
+    check: { type: range, metric: stepLength, min: 590, max: 650 }
+    severity: error
+    message: Schrittmaß 2s + a zwischen 59 und 65 cm.
+
+  - id: din18065.headroom
+    title: Lichte Treppendurchgangshöhe
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Lichte Treppendurchgangshöhe", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Wert aus Fachliteratur; gegen Normtext prüfen" }
+    valid: { from: "2020-08-01" }
+    check: { type: range, metric: headroom, min: 2000 }
+    severity: error
+    message: Lichte Durchgangshöhe über Läufen und Absätzen mindestens 2,00 m.
+
+  - id: din18065.risers-per-flight
+    title: Stufen je Lauf bis zum Zwischenpodest
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Treppenpodest", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Wert und Verbindlichkeit (soll/muss) gegen Normtext prüfen" }
+    valid: { from: "2020-08-01" }
+    check: { type: range, metric: risersPerFlight, max: 18 }
+    severity: warning
+    message: Nach höchstens 18 Stufen ist ein Zwischenpodest vorzusehen.
+
+  - id: din18065.open-riser-gap
+    title: Lichter Stufenabstand bei offenen Stufen
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Lichter Stufenabstand", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Wert aus Fachliteratur; gegen Normtext prüfen" }
+    valid: { from: "2020-08-01" }
+    appliesWhen: { fact: openRisers, op: eq, value: true }
+    check: { type: range, metric: openRiserGap, max: 120 }
+    severity: error
+    message: Bei Treppen ohne Setzstufen darf der lichte Stufenabstand höchstens 12 cm betragen.
+
+  - id: din18065.guard-height-above-12m
+    title: Geländerhöhe bei Absturzhöhe über 12 m
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Geländer", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "LBO BW § 16 Abs. 6 nennt nur 0,9 m; Sekundärquelle (TÜV SÜD) nennt BW als Ausnahme. VwV TB BW Anlage prüfen." }
+    valid: { from: "2020-08-01" }
+    appliesWhen: { fact: fallHeight, op: gt, value: 12000 }
+    check: { type: range, metric: guardHeight, min: 1100 }
+    severity: warning
+    message: DIN 18065 nennt bei mehr als 12 m Absturzhöhe 1,10 m Geländerhöhe; ob die VwV TB BW davon abweicht, ist zu klären.
+
+  - id: din18065.tolerances
+    title: Toleranzen für Steigung und Auftritt ausschreiben
+    source: { doc: DIN 18065, edition: "2020-08, eingeführt durch VwV TB BW", clause: "Toleranzen", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null }
+    valid: { from: "2020-08-01" }
+    check: { type: manual, instruction: "Zulässige Abweichungen von Steigung und Auftritt (Nennmaß und innerhalb eines Laufs) in Ausführungsplanung und LV festlegen." }
+    severity: info
+    message: Toleranzen in LPH 5/6 festlegen.
+
+  # --------------------------------------------- ASR A1.8 (Arbeitsstätten)
+  - id: asr.a18.riser
+    title: Steigung in Arbeitsstätten
+    source: { doc: ASR A1.8, edition: "Verkehrswege, Neufassung 2022, geändert 2024", clause: "Abschnitt 4.5 Treppen", kind: workplace_rule, url: "https://www.baua.de/DE/Angebote/Regelwerk/ASR/ASR-A1-8" }
+    verification: { sourceLevel: secondary, checkedAgainst: "Zusammenfassungen BGN/DGUV/KomNet (Websuche 12/2026)", approvedBy: null, approvedOn: null, note: "Originaltext BAuA nicht automatisiert abrufbar" }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { fact: isWorkplace, op: eq, value: true }
+    check: { type: range, metric: riserHeight, min: 140, max: 190 }
+    severity: error
+    limitIncludesTolerance: true
+    message: In Arbeitsstätten Steigung 14–19 cm, einzuhalten auch unter Fertigungs- und Einbautoleranzen.
+
+  - id: asr.a18.going
+    title: Auftritt in Arbeitsstätten
+    source: { doc: ASR A1.8, edition: "Verkehrswege, Neufassung 2022, geändert 2024", clause: "Abschnitt 4.5 Treppen", kind: workplace_rule, url: "https://www.baua.de/DE/Angebote/Regelwerk/ASR/ASR-A1-8" }
+    verification: { sourceLevel: secondary, checkedAgainst: "Zusammenfassungen BGN/DGUV/KomNet (Websuche 12/2026)", approvedBy: null, approvedOn: null }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { fact: isWorkplace, op: eq, value: true }
+    check: { type: range, metric: going, min: 260, max: 320 }
+    severity: error
+    limitIncludesTolerance: true
+    message: In Arbeitsstätten Auftritt 26–32 cm, einzuhalten auch unter Toleranzen (strenger als DIN 18065 mit 37 cm).
+
+  - id: asr.a18.pitch
+    title: Steigungswinkel in Arbeitsstätten
+    source: { doc: ASR A1.8, edition: "Verkehrswege, Neufassung 2022, geändert 2024", clause: "Abschnitt 4.5 Treppen", kind: workplace_rule, url: "https://www.baua.de/DE/Angebote/Regelwerk/ASR/ASR-A1-8" }
+    verification: { sourceLevel: secondary, checkedAgainst: "Zusammenfassungen BGN/DGUV/KomNet (Websuche 12/2026)", approvedBy: null, approvedOn: null }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { fact: isWorkplace, op: eq, value: true }
+    check: { type: range, metric: pitch, min: 24, max: 36 }
+    severity: error
+    message: In Arbeitsstätten Steigungswinkel 24°–36°.
+
+  - id: asr.a18.step-length
+    title: Schrittmaß in Arbeitsstätten
+    source: { doc: ASR A1.8, edition: "Verkehrswege, Neufassung 2022, geändert 2024", clause: "Abschnitt 4.5 Treppen", kind: workplace_rule, url: "https://www.baua.de/DE/Angebote/Regelwerk/ASR/ASR-A1-8" }
+    verification: { sourceLevel: secondary, checkedAgainst: "Zusammenfassungen BGN/DGUV/KomNet (Websuche 12/2026)", approvedBy: null, approvedOn: null }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { fact: isWorkplace, op: eq, value: true }
+    check: { type: range, metric: stepLength, min: 590, max: 650 }
+    severity: warning
+    message: Für gute Begehbarkeit soll die Schrittlänge 2s + a zwischen 59 und 65 cm liegen (sicher begehbar z. B. 17/29).
+
+  - id: asr.a18.handrails-both-sides
+    title: Beidseitige Handläufe bei breiten Treppen
+    source: { doc: ASR A1.8, edition: "Verkehrswege, Neufassung 2022, geändert 2024", clause: "Abschnitt 4.5 Treppen", kind: workplace_rule, url: "https://www.baua.de/DE/Angebote/Regelwerk/ASR/ASR-A1-8" }
+    verification: { sourceLevel: secondary, checkedAgainst: "Zusammenfassungen BGN/DGUV/KomNet (Websuche 12/2026)", approvedBy: null, approvedOn: null, note: "Quellen uneinheitlich; Grenze 1,50 m im Originaltext prüfen" }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { all: [ { fact: isWorkplace, op: eq, value: true }, { fact: clearWidth, op: gt, value: 1500 } ] }
+    check: { type: range, metric: handrailSides, min: 2 }
+    severity: error
+    message: In Arbeitsstätten bei Treppenbreiten über 1,50 m Handläufe auf beiden Seiten.
+
+  # ---------------------------------------- ASR A2.3 (Fluchtwegbreiten)
+  - id: asr.a23.width.upto5
+    title: Fluchtwegbreite bis 5 Personen
+    source: { doc: ASR A2.3, edition: "Fluchtwege und Notausgänge", clause: "Tabelle Mindestbreite der Fluchtwege", kind: workplace_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Werte aus Fachliteratur; Originaltext prüfen" }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: isWorkplace, op: eq, value: true }, { fact: occupantsServed, op: lte, value: 5 } ] }
+    check: { type: range, metric: clearWidth, min: 875 }
+    severity: error
+    message: Fluchtweg (Treppe) für bis zu 5 Personen mindestens 0,875 m breit.
+
+  - id: asr.a23.width.upto20
+    title: Fluchtwegbreite bis 20 Personen
+    source: { doc: ASR A2.3, edition: "Fluchtwege und Notausgänge", clause: "Tabelle Mindestbreite der Fluchtwege", kind: workplace_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Werte aus Fachliteratur; Originaltext prüfen" }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: isWorkplace, op: eq, value: true }, { fact: occupantsServed, op: gt, value: 5 }, { fact: occupantsServed, op: lte, value: 20 } ] }
+    check: { type: range, metric: clearWidth, min: 1000 }
+    severity: error
+    message: Fluchtweg (Treppe) für bis zu 20 Personen mindestens 1,00 m breit.
+
+  - id: asr.a23.width.upto200
+    title: Fluchtwegbreite bis 200 Personen
+    source: { doc: ASR A2.3, edition: "Fluchtwege und Notausgänge", clause: "Tabelle Mindestbreite der Fluchtwege", kind: workplace_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Werte aus Fachliteratur; Originaltext prüfen" }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: isWorkplace, op: eq, value: true }, { fact: occupantsServed, op: gt, value: 20 }, { fact: occupantsServed, op: lte, value: 200 } ] }
+    check: { type: range, metric: clearWidth, min: 1200 }
+    severity: error
+    message: Fluchtweg (Treppe) für bis zu 200 Personen mindestens 1,20 m breit.
+
+  - id: asr.a23.width.upto300
+    title: Fluchtwegbreite bis 300 Personen
+    source: { doc: ASR A2.3, edition: "Fluchtwege und Notausgänge", clause: "Tabelle Mindestbreite der Fluchtwege", kind: workplace_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Werte aus Fachliteratur; Originaltext prüfen" }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: isWorkplace, op: eq, value: true }, { fact: occupantsServed, op: gt, value: 200 }, { fact: occupantsServed, op: lte, value: 300 } ] }
+    check: { type: range, metric: clearWidth, min: 1800 }
+    severity: error
+    message: Fluchtweg (Treppe) für bis zu 300 Personen mindestens 1,80 m breit.
+
+  - id: asr.a23.width.upto400
+    title: Fluchtwegbreite bis 400 Personen
+    source: { doc: ASR A2.3, edition: "Fluchtwege und Notausgänge", clause: "Tabelle Mindestbreite der Fluchtwege", kind: workplace_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Werte aus Fachliteratur; Originaltext prüfen" }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: isWorkplace, op: eq, value: true }, { fact: occupantsServed, op: gt, value: 300 }, { fact: occupantsServed, op: lte, value: 400 } ] }
+    check: { type: range, metric: clearWidth, min: 2400 }
+    severity: error
+    message: Fluchtweg (Treppe) für bis zu 400 Personen mindestens 2,40 m breit.
+
+  - id: asr.a23.width.over400
+    title: Fluchtwegbreite über 400 Personen
+    source: { doc: ASR A2.3, edition: "Fluchtwege und Notausgänge", clause: "Tabelle Mindestbreite der Fluchtwege", kind: workplace_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { all: [ { fact: role, op: eq, value: required }, { fact: isWorkplace, op: eq, value: true }, { fact: occupantsServed, op: gt, value: 400 } ] }
+    check: { type: manual, instruction: "Mehr als 400 Personen: Fluchtwegbreite gesondert nach ASR A2.3 bzw. Brandschutzkonzept ermitteln." }
+    severity: error
+    message: Breite für über 400 Personen gesondert ermitteln.
+
+  # ------------------------------ DIN 18040-1 (Barrierefreiheit, via VwV TB BW)
+  - id: din18040.handrails-both-sides
+    title: Handläufe beidseitig (barrierefrei)
+    source: { doc: DIN 18040-1, edition: "2010-10, eingeführt durch VwV TB BW Anlage A 4.2/2", clause: "Treppen – Handläufe", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Anwendungsbereich in Bürogebäuden (ggf. nur Besucherbereiche) in VwV TB BW prüfen" }
+    valid: { from: "2010-10-01" }
+    appliesWhen: { all: [ { fact: accessibilityRequired, op: eq, value: true }, { fact: role, op: eq, value: required } ] }
+    check: { type: range, metric: handrailSides, min: 2 }
+    severity: error
+    message: Barrierefreie Treppen brauchen beidseitig Handläufe.
+
+  - id: din18040.handrail-height
+    title: Handlaufhöhe (barrierefrei)
+    source: { doc: DIN 18040-1, edition: "2010-10, eingeführt durch VwV TB BW Anlage A 4.2/2", clause: "Treppen – Handläufe", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null }
+    valid: { from: "2010-10-01" }
+    appliesWhen: { all: [ { fact: accessibilityRequired, op: eq, value: true }, { fact: role, op: eq, value: required } ] }
+    check: { type: range, metric: handrailHeight, min: 850, max: 900 }
+    severity: error
+    message: Handlauf-Oberkante 85–90 cm über Stufenvorderkante.
+
+  - id: din18040.handrail-extension
+    title: Handlauf waagerecht über An- und Austritt hinaus (barrierefrei)
+    source: { doc: DIN 18040-1, edition: "2010-10, eingeführt durch VwV TB BW Anlage A 4.2/2", clause: "Treppen – Handläufe", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null }
+    valid: { from: "2010-10-01" }
+    appliesWhen: { all: [ { fact: accessibilityRequired, op: eq, value: true }, { fact: role, op: eq, value: required } ] }
+    check: { type: range, metric: handrailExtension, min: 300 }
+    severity: error
+    message: Handläufe am An- und Austritt mindestens 30 cm waagerecht weiterführen.
+
+  - id: din18040.closed-risers
+    title: Offene Stufen ohne Setzstufe (barrierefrei unzulässig)
+    source: { doc: DIN 18040-1, edition: "2010-10, eingeführt durch VwV TB BW Anlage A 4.2/2", clause: "Treppen – Stufen", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null }
+    valid: { from: "2010-10-01" }
+    appliesWhen: { all: [ { fact: accessibilityRequired, op: eq, value: true }, { fact: role, op: eq, value: required } ] }
+    check: { type: equals, metric: openRisers, value: false }
+    severity: error
+    message: Barrierefreie Treppen brauchen Setzstufen (keine offenen Stufen).
+
+  - id: din18040.nosing
+    title: Unterschneidung (barrierefrei)
+    source: { doc: DIN 18040-1, edition: "2010-10, eingeführt durch VwV TB BW Anlage A 4.2/2", clause: "Treppen – Stufen", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null }
+    valid: { from: "2010-10-01" }
+    appliesWhen: { all: [ { fact: accessibilityRequired, op: eq, value: true }, { fact: role, op: eq, value: required } ] }
+    check: { type: range, metric: nosing, max: 20 }
+    severity: error
+    message: Unterschneidung höchstens 2 cm (nur bei schräger Setzstufe).
+
+  - id: din18040.step-markings
+    title: Stufenmarkierungen (barrierefrei)
+    source: { doc: DIN 18040-1, edition: "2010-10, eingeführt durch VwV TB BW Anlage A 4.2/2", clause: "Treppen – Stufenmarkierung", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null }
+    valid: { from: "2010-10-01" }
+    appliesWhen: { all: [ { fact: accessibilityRequired, op: eq, value: true }, { fact: role, op: eq, value: required } ] }
+    check: { type: equals, metric: stepMarkings, value: true }
+    severity: error
+    message: Stufenvorderkanten kontrastreich markieren.
+
+  - id: din18040.straight-flights
+    title: Gerade Läufe (barrierefrei)
+    source: { doc: DIN 18040-1, edition: "2010-10, eingeführt durch VwV TB BW Anlage A 4.2/2", clause: "Treppen – Laufform", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null }
+    valid: { from: "2010-10-01" }
+    appliesWhen: { all: [ { fact: accessibilityRequired, op: eq, value: true }, { fact: role, op: eq, value: required } ] }
+    check: { type: manual, instruction: "Gerade Läufe vorsehen; gewendelte Läufe nur mit großem Treppenauge (Grenzwert in DIN 18040-1 prüfen)." }
+    severity: warning
+    message: Laufform barrierefrei.
+
+  # ---------------------------------------------------------- internal
+  - id: internal.total-rise
+    title: Summe der Steigungen = Geschosshöhe
+    source: { doc: Geometrieprüfung, edition: intern, clause: Konsistenz, kind: internal }
+    verification: { sourceLevel: official-text, approvedBy: null, approvedOn: null, note: "Interne Plausibilitätsprüfung, keine Rechtsquelle" }
+    valid: { from: "2000-01-01" }
+    check: { type: range, metric: totalRiseDeviation, max: 2 }
+    severity: error
+    message: Die Summe aller Steigungen weicht von der Geschosshöhe ab – Geometrie prüfen.

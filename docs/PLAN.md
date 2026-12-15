@@ -1,4 +1,35 @@
-# Stair design tool for a German architecture office: plan v2
+# Stair design tool for a German architecture office: plan v3
+
+## v3 decisions and status (15.12.2026)
+
+| Topic | Decision | Effect |
+|---|---|---|
+| Revit | **Full Revit** (version still open) | L3 add-in is possible. Revit 2025+ uses .NET 8, older versions .NET Framework 4.8 |
+| Tender software | **None yet** | LPH 6 output starts as Excel/PDF (quantities and spec texts). GAEB XML follows once software is chosen |
+| Uses | **Offices only** | Rule scope: LBO BW, ASR A1.8/A2.3 (workplace), DIN 18040-1 (barrier-free), DIN 18065. Other special-building rules (assembly, retail) postponed |
+| DIN standards | **Not bought for now** | DIN rules stay `unverified`. Reports keep the "Entwurfsstand" warning and must not be used for permits. Free alternative: DIN reading rooms (see `docs/rules/VERIFICATION.md`) |
+| Rule owner | Explained in `docs/rules/VERIFICATION.md`; person still to name | Needed to approve rules |
+
+**Phase 0 findings from the official LBO text (GBl. 2026 Nr. 44):**
+- The LBO itself now contains the stair rules (width ≥ 1 m, handrail, door landing, stairwell, guards 0.9 m).
+- **Office buildings over 400 m² total floor area are special buildings** (§ 38 Abs. 2 Nr. 4), so most office projects are. The tool flags this automatically.
+- **Office buildings must be barrier-free** (§ 39 Abs. 2 Nr. 14).
+- The BW guard height is 0.9 m with no 1.10 m step above 12 m in the LBO. How this fits with DIN 18065 is still open.
+
+**Built so far (Phase 0/1 core):**
+- rule catalogue `rules/bw-office.yaml` with 49 rules (19 checked against the official text, 1 internal geometry check);
+- TypeScript core: context, geometry, rule engine with effective envelope, solver with tolerance margin, German report;
+- 33 tests and a CLI demo.
+
+See `README.md`.
+
+**Next steps:**
+1. The rule owner checks the open points in `docs/rules/VERIFICATION.md`.
+2. Web interface (Phase 1).
+3. Revit stair-type presets (L1).
+4. A prototype of the Revit add-in, once the Revit version is known.
+
+---
 
 A tool that designs stairs and checks them against the law, tailored to:
 
@@ -216,12 +247,12 @@ StairModel ──► Geometry engine ──► derived metrics ──► Rule en
 
 ## 10. Open questions
 
-1. **Revit:** which version, and **full Revit or Revit LT**?
-2. **Tender (AVA) software** for LPH 6, for example California.pro, ORCA AVA, iTWO or NEVARIS? Which GAEB format does it import? Do you license STLB-Bau?
-3. **Typical commercial uses:** offices, retail, production or warehouse, assembly buildings, schools, daycare centres?
-4. **Typical stair constructions:** precast concrete, steel, timber? This decides which spec templates come first.
-5. **Rule owner:** which architect verifies the rules and approves rule updates?
-6. **DIN licence:** OK to buy DIN 18065:2020-08 and DIN 18040-1?
+Answered 15.12.2026: full Revit; no tender software yet; offices only; no DIN purchase for now. Still open:
+
+1. **Revit version** (for example 2024, 2025, 2026)? This decides the add-in technology.
+2. **Typical stair constructions:** precast concrete, steel, timber? This decides which spec templates come first.
+3. **Rule owner:** who checks and approves the rules? (See `docs/rules/VERIFICATION.md`.)
+4. **§ 38 Abs. 2 Nr. 4 LBO:** how is "Grundfläche insgesamt" interpreted (sum of all storeys)?
 
 ---
 
