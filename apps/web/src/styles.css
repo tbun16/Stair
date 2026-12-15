@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --ink: #1f2328; --muted: #667085; --line: #d9dce1; --bg: #f6f6f3; --panel: #fff;
   --pass: #1a7f37; --fail: #c0392b; --missing: #b7791f; --manual: #2c6fbb; --accent: #3b4c5a;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; color: var(--ink);
@@ -51,7 +52,10 @@ main { padding: 16px; }
 @media (max-width: 1200px) { .drawings { grid-template-columns: 1fr; } }
 .drawings figure { margin: 0; } .drawings figcaption { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 .svg svg, .report-drawings svg { width: 100%; height: auto; max-height: 460px; background: #fff; border: 1px solid #eef0f2; }
-.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+.notice { margin: 10px 16px 0; padding: 8px 12px; background: #eef3f8; border: 1px solid #c9d6e3; border-radius: 6px; display: flex; justify-content: space-between; gap: 12px; }
+.notice button { padding: 0 8px; }
+.confirm { display: flex; gap: 6px; align-items: center; font-size: 13px; }
 .print-area { background: #fff; padding: 24px 32px; border: 1px solid var(--line); border-radius: 8px; max-width: 1100px; }
 .report-drawings { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin-bottom: 8px; }
 .md table { border-collapse: collapse; font-size: 12px; margin: 8px 0; }

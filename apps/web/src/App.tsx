@@ -18,9 +18,20 @@ interface Computed {
   evaluation: Evaluation;
 }
 
+/** Inside a sandboxed frame (e.g. a hosted preview) printing and downloads are blocked: offer copying instead. */
+const EMBEDDED = (() => { try { return window.self !== window.top; } catch { return true; } })();
+
 export function App() {
   const [file, setFile] = useState<ProjectFile>(() => loadLocal() ?? defaultProject());
   const [tab, setTab] = useState<Tab>('design');
+  const [notice, setNotice] = useState<string | null>(null);
+  const [confirmNew, setConfirmNew] = useState(false);
+  const copy = (text: string, what: string) => {
+    navigator.clipboard.writeText(text).then(
+      () => setNotice(`${what} in die Zwischenablage kopiert.`),
+      () => setNotice('Kopieren nicht möglich – Browser erlaubt keinen Zugriff auf die Zwischenablage.'),
+    );
+  };
   const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => saveLocal(file), [file]);
 
@@ -62,7 +73,8 @@ export function App() {
     : '';
 
   const loadFile = async (f: File) => {
-    try { setFile(parseProjectFile(await f.text())); } catch (e) { alert(`Datei konnte nicht geladen werden: ${(e as Error).message}`); }
+    try { setFile(parseProjectFile(await f.text())); setNotice(`Projekt „${f.name}“ geladen.`); }
+    catch (e) { setNotice(`Datei konnte nicht geladen werden: ${(e as Error).message}`); }
   };
   const safeName = (file.projectName || 'projekt').replace(/[^\wäöüÄÖÜß-]+/g, '_');
 
@@ -76,12 +88,20 @@ export function App() {
           <button className={tab === 'rules' ? 'on' : ''} onClick={() => setTab('rules')}>Regelkatalog</button>
         </nav>
         <div className="actions">
-          <button onClick={() => { if (confirm('Neues Projekt beginnen? Ungespeicherte Eingaben gehen verloren.')) setFile(defaultProject()); }}>Neu</button>
+          {confirmNew ? (
+            <span className="confirm">Eingaben verwerfen?
+              <button onClick={() => { setFile(defaultProject()); setConfirmNew(false); setNotice('Neues Projekt mit Beispielwerten.'); }}>Ja, neu</button>
+              <button onClick={() => setConfirmNew(false)}>Abbrechen</button>
+            </span>
+          ) : <button onClick={() => setConfirmNew(true)}>Neu</button>}
           <button onClick={() => fileInput.current?.click()}>Öffnen…</button>
-          <button onClick={() => download(`${safeName}.treppe.json`, JSON.stringify(file, null, 2), 'application/json')}>Speichern</button>
+          {EMBEDDED
+            ? <button onClick={() => copy(JSON.stringify(file, null, 2), 'Projektdatei (JSON)')}>Projekt kopieren</button>
+            : <button onClick={() => download(`${safeName}.treppe.json`, JSON.stringify(file, null, 2), 'application/json')}>Speichern</button>}
           <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadFile(f); e.target.value = ''; }} />
         </div>
       </header>
+      {notice && <div className="notice no-print" role="status">{notice}<button onClick={() => setNotice(null)} aria-label="Hinweis schließen">×</button></div>}
 
       {tab === 'design' && (
         <main className="design">
@@ -125,8 +145,17 @@ export function App() {
       {tab === 'report' && (
         <main className="report">
           <div className="no-print toolbar">
-            <button onClick={() => window.print()} disabled={!ok}>Drucken / als PDF speichern</button>
-            <button onClick={() => download(`${safeName}-${stair.name}-treppennachweis.md`, reportMd, 'text/markdown')} disabled={!ok}>Markdown herunterladen</button>
+            {EMBEDDED ? (
+              <>
+                <button onClick={() => copy(reportMd, 'Bericht (Markdown)')} disabled={!ok}>Bericht kopieren</button>
+                <span className="muted">Drucken/PDF und Downloads sind in dieser eingebetteten Vorschau gesperrt – in der installierten Version verfügbar.</span>
+              </>
+            ) : (
+              <>
+                <button onClick={() => window.print()} disabled={!ok}>Drucken / als PDF speichern</button>
+                <button onClick={() => download(`${safeName}-${stair.name}-treppennachweis.md`, reportMd, 'text/markdown')} disabled={!ok}>Markdown herunterladen</button>
+              </>
+            )}
           </div>
           {ok ? (
             <article className="print-area">
