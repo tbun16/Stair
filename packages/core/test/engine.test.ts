@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG_PATH, computeEnvelope, deriveContext, evaluate, loadCatalog } from '../src/index.js';
+import { computeEnvelope, deriveContext, evaluate } from '../src/index.js';
+import { DEFAULT_CATALOG_PATH, loadCatalog } from '../src/node.js';
 import { goodStair, officeCtx, officeInput } from './fixtures.js';
 
 const catalog = loadCatalog(DEFAULT_CATALOG_PATH);
@@ -84,9 +85,25 @@ describe('computeEnvelope', () => {
     expect(env.clearWidth?.min).toEqual({ value: 1000, ruleId: 'lbo.28.4.width' });
   });
 
+  it('known stair facts (occupancy) tighten the width envelope', () => {
+    const env = computeEnvelope(catalog, officeCtx(), 'required', { occupantsServed: 200 });
+    expect(env.clearWidth?.min).toEqual({ value: 1200, ruleId: 'asr.a23.width.upto200' });
+  });
+
   it('non-workplace context falls back to DIN 18065 going limit', () => {
     const ctx = deriveContext({ ...officeInput, isWorkplace: false });
     const env = computeEnvelope(catalog, ctx, 'required');
     expect(env.going?.max).toEqual({ value: 370, ruleId: 'din18065.going.required' });
+  });
+});
+
+describe('precast concrete checklist', () => {
+  it('adds LPH 5 checklist items only for precast stairs', () => {
+    const d = { ...goodStair(), construction: 'precast-concrete' as const };
+    const ev = evaluate(catalog, officeCtx(), d);
+    expect(result(ev, 'lph5.precast.finish-heights')?.status).toBe('manual');
+    expect(result(ev, 'lph5.precast.impact-sound')?.status).toBe('manual');
+    const steel = evaluate(catalog, officeCtx(), { ...goodStair(), construction: 'steel' as const });
+    expect(steel.notApplicable).toContain('lph5.precast.finish-heights');
   });
 });

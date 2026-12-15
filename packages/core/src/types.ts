@@ -55,6 +55,9 @@ export interface ProjectContext {
 // ---------------------------------------------------------------------------
 
 export type StairRole = 'required' | 'additional';
+/** Plan shape, used for drawing and Revit (metrics do not depend on it). */
+export type StairLayout = 'straight' | 'L' | 'U';
+export type Construction = 'precast-concrete' | 'in-situ-concrete' | 'steel' | 'timber';
 
 export interface Flight {
   /** Number of risers (Steigungen) in this flight. */
@@ -87,6 +90,11 @@ export interface StairDesign {
   id: string;
   name: string;
   role: StairRole;
+  /** Plan shape (default: straight for 1 flight, U for 2 flights). */
+  layout?: StairLayout;
+  /** Gap between the two flights of a U-shaped stair in mm (Treppenauge, default 100). */
+  eyeWidth?: number;
+  construction?: Construction;
   /** Floor-to-floor height (finished floor to finished floor) in mm. */
   floorToFloor: number;
   flights: Flight[];

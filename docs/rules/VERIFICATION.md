@@ -8,7 +8,7 @@ The tool is only as reliable as its rule list (`rules/bw-office.yaml`). Software
 2. **approve** it by writing their initials and the date into the rule;
 3. **re-check** when a law or standard changes, for example a new VwV TB BW, an amendment to the LBO, or a new DIN edition.
 
-This should be the person who signs building applications (the *Entwurfsverfasser*) or someone they trust with it. About half a day for the first pass, then minutes per change.
+**Rule owner: the office owner (decision 15.12.2026).** About half a day for the first pass, then minutes per change.
 
 Until a rule is approved, every report carries the warning **"Entwurfsstand – nicht als Bauvorlage verwenden"**.
 

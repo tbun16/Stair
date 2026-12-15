@@ -2,7 +2,7 @@
  * Prints the rule catalogue as a markdown table (verification overview).
  *   pnpm rules:table > docs/rules/RULES.md
  */
-import { DEFAULT_CATALOG_PATH, loadCatalog } from '@stair/core';
+import { DEFAULT_CATALOG_PATH, loadCatalog } from '@stair/core/node';
 
 const cat = loadCatalog(DEFAULT_CATALOG_PATH);
 const level = { 'official-text': 'amtl. Text geprüft', secondary: 'Sekundärquelle', unverified: 'UNGEPRÜFT' } as const;

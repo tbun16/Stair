@@ -61,7 +61,7 @@ Engste Grenze aller hier anwendbaren Pflichtregeln und die Regel, die sie setzt:
 - erfüllt: 25
 - nicht erfüllt: 0 Pflicht, 0 Hinweis
 - Angabe fehlt: 0
-- manuell prüfen: 6
+- manuell prüfen: 9
 - nicht anwendbar: 18
 
 ## 5. Prüfungen
@@ -102,6 +102,9 @@ Engste Grenze aller hier anwendbaren Pflichtregeln und die Regel, die sie setzt:
 - [ ] Sonderbau: Die Baurechtsbehörde kann besondere Anforderungen an Zahl, Anordnung und Herstellung der Treppen und Treppenräume stellen. Abgleich mit Brandschutzkonzept und Behörde dokumentieren. _(LBO BW § 38 Abs. 1 Nr. 6, Abs. 2; amtl. Text, nicht freigegeben)_
 - [ ] Zulässige Abweichungen von Steigung und Auftritt (Nennmaß und innerhalb eines Laufs) in Ausführungsplanung und LV festlegen. _(DIN 18065 Toleranzen; UNGEPRÜFT, nicht freigegeben)_
 - [ ] Gerade Läufe vorsehen; gewendelte Läufe nur mit großem Treppenauge (Grenzwert in DIN 18040-1 prüfen). _(DIN 18040-1 Treppen – Laufform; UNGEPRÜFT, nicht freigegeben)_
+- [ ] Fertigteilläufe und -podeste trittschallentkoppelt auflagern (Elastomerlager, Fugen zu Wänden); Anforderung und Nachweis mit Bauphysik abstimmen (DIN 4109). _(DIN 4109-1 Anforderungen an Treppen (Trittschall); UNGEPRÜFT, nicht freigegeben)_
+- [ ] Grenzwerte für Steigung und Auftritt gelten inkl. Fertigungs- und Einbautoleranzen: zulässige Abweichungen im LV und mit dem Fertigteilwerk vereinbaren (Konstruktionszuschlag im Nachweis berücksichtigt). _(ASR A1.8 Abschnitt 4.5 Treppen (Grenzwerte inkl. Toleranzen); Sekundärquelle, nicht freigegeben)_
+- [ ] Rohbaumaße der Fertigteilstufen aus den Fertigfußbodenhöhen und Belagsdicken (Stufenbelag, Podest, Geschossdecken An-/Austritt) ableiten, damit erste und letzte Steigung im fertigen Zustand nicht abweichen. _(Planungspraxis Fertigteiltreppen; intern)_
 
 ---
 

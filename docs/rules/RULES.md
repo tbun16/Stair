@@ -4,7 +4,7 @@ _Treppen in Bürogebäuden in Baden-Württemberg (LBO BW 2026, VwV TB BW, ASR, D
 
 Automatisch erzeugt mit `pnpm rules:table`. Nicht von Hand bearbeiten – Quelle ist `rules/bw-office.yaml`.
 
-Stand: 19 Regeln gegen amtlichen Text geprüft, 5 aus Sekundärquellen, 24 ungeprüft; 0 vom Regelverantwortlichen freigegeben.
+Stand: 19 Regeln gegen amtlichen Text geprüft, 6 aus Sekundärquellen, 25 ungeprüft; 0 vom Regelverantwortlichen freigegeben.
 
 | Regel | Titel | Quelle | Art | Prüfstand | Freigabe | Hinweis |
 |---|---|---|---|---|---|---|
@@ -56,4 +56,7 @@ Stand: 19 Regeln gegen amtlichen Text geprüft, 5 aus Sekundärquellen, 24 ungep
 | `din18040.nosing` | Unterschneidung (barrierefrei) | DIN 18040-1 Treppen – Stufen | Pflicht | UNGEPRÜFT | – |  |
 | `din18040.step-markings` | Stufenmarkierungen (barrierefrei) | DIN 18040-1 Treppen – Stufenmarkierung | Pflicht | UNGEPRÜFT | – |  |
 | `din18040.straight-flights` | Gerade Läufe (barrierefrei) | DIN 18040-1 Treppen – Laufform | Hinweis | UNGEPRÜFT | – |  |
+| `lph5.precast.impact-sound` | Trittschall Fertigteiltreppe | DIN 4109-1 Anforderungen an Treppen (Trittschall) | Hinweis | UNGEPRÜFT | – | Anforderung abhängig von Nutzungseinheiten/Trennbauteilen; mit Bauphysik klären |
+| `lph5.precast.tolerances` | Toleranzen Fertigteil und Einbau | ASR A1.8 Abschnitt 4.5 Treppen (Grenzwerte inkl. Toleranzen) | Hinweis | Sekundärquelle | – |  |
+| `lph5.precast.finish-heights` | Rohbau- und Fertigmaße der Fertigteilstufen | Planungspraxis Fertigteiltreppen | Hinweis | intern | – | Planungshinweis, keine Rechtsquelle |
 | `internal.total-rise` | Summe der Steigungen = Geschosshöhe | Geometrieprüfung Konsistenz | Pflicht | intern | – | Interne Plausibilitätsprüfung, keine Rechtsquelle |

@@ -6,9 +6,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import {
-  DEFAULT_CATALOG_PATH, type ProjectInput, type StairDesign, computeEnvelope, deriveContext, evaluate, formatNumber,
-  loadCatalog, renderReport, solve,
+  type ProjectInput, type StairDesign, computeEnvelope, deriveContext, evaluate, formatNumber, renderReport, solve,
 } from '@stair/core';
+import { DEFAULT_CATALOG_PATH, loadCatalog } from '@stair/core/node';
 
 const project: ProjectInput = {
   state: 'DE-BW',
@@ -38,6 +38,8 @@ const base: Partial<StairDesign> = {
   occupantsServed: 60,
   doorTop: { opensTowardStair: false, leafWidth: 1010, landingDepth: 1500 },
   doorBottom: { opensTowardStair: true, leafWidth: 1010, landingDepth: 1400 },
+  construction: 'precast-concrete',
+  layout: 'U',
   stepMarkings: true,
 };
 

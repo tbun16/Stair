@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG_PATH, loadCatalog, solve } from '../src/index.js';
+import { solve } from '../src/index.js';
+import { DEFAULT_CATALOG_PATH, loadCatalog } from '../src/node.js';
 import { officeCtx } from './fixtures.js';
 
 const catalog = loadCatalog(DEFAULT_CATALOG_PATH);

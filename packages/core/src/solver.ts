@@ -53,6 +53,29 @@ function splitRisers(total: number, flights: number): number[] {
 }
 
 /**
+ * Build a stair with n equal risers split evenly over the flights, all with the same going.
+ * Used by the solver and for user-entered geometry.
+ */
+export function buildDesign(input: SolverInput, n: number, going: number): StairDesign {
+  if (input.flights < 1 || !Number.isInteger(input.flights)) throw new Error('flights must be a positive integer');
+  if (!Number.isInteger(n) || n < input.flights) throw new Error('need at least one riser per flight');
+  const riser = input.floorToFloor / n;
+  const landingLength = input.landingLength ?? input.clearWidth;
+  return {
+    nosing: 0,
+    openRisers: false,
+    ...input.base,
+    id: `${input.base?.id ?? 'option'}-${n}x${going}`,
+    // German convention: rise/going in cm, e.g. "20 Stg. 18/27"
+    name: `${n} Stg. ${formatNumber(riser / 10)}/${formatNumber(going / 10)}`,
+    role: input.role,
+    floorToFloor: input.floorToFloor,
+    flights: splitRisers(n, input.flights).map((risers) => ({ risers, riserHeight: riser, going, clearWidth: input.clearWidth })),
+    landings: Array.from({ length: input.flights - 1 }, () => ({ length: landingLength, clearWidth: input.clearWidth })),
+  };
+}
+
+/**
  * Enumerate stair geometries that satisfy every applicable stepping rule.
  * Bounds that must hold including tolerances (e.g. ASR A1.8) are tightened by the
  * catalogue's construction tolerances so the built stair still complies.
@@ -62,7 +85,6 @@ export function solve(catalog: RuleCatalog, ctx: ProjectContext, input: SolverIn
   const preferred = input.preferredRiser ?? 170;
   const rounding = input.goingRounding ?? 5;
   const minPerFlight = input.minRisersPerFlight ?? 3;
-  const landingLength = input.landingLength ?? input.clearWidth;
   if (input.flights < 1 || !Number.isInteger(input.flights)) throw new Error('flights must be a positive integer');
 
   const envelope = computeEnvelope(catalog, ctx, input.role);
@@ -97,18 +119,7 @@ export function solve(catalog: RuleCatalog, ctx: ProjectContext, input: SolverIn
     }
 
     for (const going of goings) {
-      const design: StairDesign = {
-        nosing: 0,
-        openRisers: false,
-        ...input.base,
-        id: `${input.base?.id ?? 'option'}-${n}x${going}`,
-        // German convention: rise/going in cm, e.g. "20 Stg. 18/27"
-        name: `${n} Stg. ${formatNumber(riser / 10)}/${formatNumber(going / 10)}`,
-        role: input.role,
-        floorToFloor: input.floorToFloor,
-        flights: split.map((risers) => ({ risers, riserHeight: riser, going, clearWidth: input.clearWidth })),
-        landings: Array.from({ length: input.flights - 1 }, () => ({ length: landingLength, clearWidth: input.clearWidth })),
-      };
+      const design = buildDesign(input, n, going);
       const metrics = computeMetrics(design);
       const evaluation = evaluate(catalog, ctx, design, metrics);
 

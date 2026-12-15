@@ -1,0 +1,15 @@
+# This is a Revit shared parameter file.
+# Do not edit manually.
+*META	VERSION	MINVERSION
+META	2	1
+*GROUP	ID	NAME
+GROUP	1	Treppennachweis
+*PARAM	GUID	NAME	DATATYPE	DATACATEGORY	GROUP	VISIBLE	DESCRIPTION	USERMODIFIABLE	HIDEWHENNOVALUE
+PARAM	38d4a817-bce8-57b8-a1aa-944adcd24663	TN_Status	TEXT		1	1	Ergebnis Treppennachweis: erfuellt / nicht erfuellt / unvollstaendig	1	0
+PARAM	7fc9675c-e62c-5427-b392-1bc70fab55ce	TN_Entwurfsstand	YESNO		1	1	Ja = Nachweis stuetzt sich auf nicht freigegebene Regeln	1	0
+PARAM	2a578d1f-e1ba-5b29-a8ab-70e133dd0926	TN_Steigungsverhaeltnis	TEXT		1	1	z. B. 20 Stg. 18/27	1	0
+PARAM	1cc7754a-3c94-5505-a84d-2e00d7f9a70e	TN_Funktion	TEXT		1	1	notwendig / nicht notwendig	1	0
+PARAM	6886b116-d439-5882-bf1a-d25ecb522ce1	TN_Regelwerk	TEXT		1	1	Regelkatalog und Version, z. B. bw-office v0.1.0	1	0
+PARAM	c26b9df8-70ab-5849-98d8-48db3e1cae22	TN_Stichtag	TEXT		1	1	Stichtag der Rechtslage (JJJJ-MM-TT)	1	0
+PARAM	98319aa7-c7aa-519f-aef6-b83b9ed677d4	TN_Pruefdatum	TEXT		1	1	Datum der Pruefung (JJJJ-MM-TT)	1	0
+PARAM	86b51f2b-b8c1-5b8c-82d6-c193f2b99655	TN_Hinweise	TEXT		1	1	Offene Punkte / Abweichungen	1	0

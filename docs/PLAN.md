@@ -1,4 +1,30 @@
-# Stair design tool for a German architecture office: plan v3
+# Stair design tool for a German architecture office: plan v4
+
+## v4 decisions and status (15.12.2026)
+
+| Topic | Decision | Effect |
+|---|---|---|
+| Revit | **Revit 2025** | L3 add-in: C# on .NET 8, Revit 2025 API, dockable panel with WebView2 hosting the web app. L1 is done (see below) |
+| Stair construction | **Precast concrete** | Default construction in the tool (non-combustible, assumed fire-retardant). LPH 5 checklist: impact sound, tolerances with the precast plant, structural vs finished dimensions of the first and last riser. First LPH 6 templates will be for precast concrete |
+| Rule owner | **The user** | Approves rules in `rules/bw-office.yaml` (initials + date). Open checks: `docs/rules/VERIFICATION.md` |
+
+**Built in Phase 1:**
+- browser app `apps/web`:
+  - project and stair input, solver variants or own geometry;
+  - plan and developed section;
+  - checks with sources, report (print/PDF/Markdown);
+  - rule catalogue view, project files `.treppe.json`;
+- Revit L1: `docs/revit/STAIR-TYPES.md` (three Precast Stair types plus stair-calculator settings) and `revit/Treppennachweis_SharedParameters.txt` (8 `TN_*` parameters), both generated from the rules (`pnpm revit:presets`);
+- 39 tests.
+
+**Next steps:**
+1. Rule owner check, starting with the free sources: the VwV TB BW text and ASR A1.8 / A2.3 from BAuA.
+2. Test L1 in Revit 2025: import the shared parameters, create the types.
+3. L2: IFC import of a Revit stair into the app.
+4. L3 add-in prototype: Revit 2025, read `Stairs`/`StairsRun`, write the `TN_*` parameters.
+5. LPH 5/6: step list and precast-concrete spec texts (Excel/PDF).
+
+---
 
 ## v3 decisions and status (15.12.2026)
 

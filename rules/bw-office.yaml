@@ -568,6 +568,37 @@ rules:
     severity: warning
     message: Laufform barrierefrei.
 
+  # ------------------------------------- precast concrete (LPH 5 checklist)
+  - id: lph5.precast.impact-sound
+    title: Trittschall Fertigteiltreppe
+    source: { doc: DIN 4109-1, edition: "2018-01, eingeführt durch VwV TB BW", clause: "Anforderungen an Treppen (Trittschall)", kind: technical_building_rule }
+    verification: { sourceLevel: unverified, approvedBy: null, approvedOn: null, note: "Anforderung abhängig von Nutzungseinheiten/Trennbauteilen; mit Bauphysik klären" }
+    valid: { from: "2018-01-01" }
+    appliesWhen: { fact: construction, op: eq, value: precast-concrete }
+    check: { type: manual, instruction: "Fertigteilläufe und -podeste trittschallentkoppelt auflagern (Elastomerlager, Fugen zu Wänden); Anforderung und Nachweis mit Bauphysik abstimmen (DIN 4109)." }
+    severity: warning
+    message: Trittschall der Fertigteiltreppe klären.
+
+  - id: lph5.precast.tolerances
+    title: Toleranzen Fertigteil und Einbau
+    source: { doc: ASR A1.8, edition: "Verkehrswege, Neufassung 2022, geändert 2024", clause: "Abschnitt 4.5 Treppen (Grenzwerte inkl. Toleranzen)", kind: workplace_rule }
+    verification: { sourceLevel: secondary, checkedAgainst: "Zusammenfassungen BGN/DGUV/KomNet (Websuche 12/2026)", approvedBy: null, approvedOn: null }
+    valid: { from: "2022-03-01" }
+    appliesWhen: { all: [ { fact: construction, op: eq, value: precast-concrete }, { fact: isWorkplace, op: eq, value: true } ] }
+    check: { type: manual, instruction: "Grenzwerte für Steigung und Auftritt gelten inkl. Fertigungs- und Einbautoleranzen: zulässige Abweichungen im LV und mit dem Fertigteilwerk vereinbaren (Konstruktionszuschlag im Nachweis berücksichtigt)." }
+    severity: warning
+    message: Toleranzen mit Fertigteilwerk vereinbaren.
+
+  - id: lph5.precast.finish-heights
+    title: Rohbau- und Fertigmaße der Fertigteilstufen
+    source: { doc: Planungspraxis, edition: intern, clause: "Fertigteiltreppen", kind: internal }
+    verification: { sourceLevel: official-text, approvedBy: null, approvedOn: null, note: "Planungshinweis, keine Rechtsquelle" }
+    valid: { from: "2000-01-01" }
+    appliesWhen: { fact: construction, op: eq, value: precast-concrete }
+    check: { type: manual, instruction: "Rohbaumaße der Fertigteilstufen aus den Fertigfußbodenhöhen und Belagsdicken (Stufenbelag, Podest, Geschossdecken An-/Austritt) ableiten, damit erste und letzte Steigung im fertigen Zustand nicht abweichen." }
+    severity: warning
+    message: Erste/letzte Steigung über Belagsaufbau abstimmen.
+
   # ---------------------------------------------------------- internal
   - id: internal.total-rise
     title: Summe der Steigungen = Geschosshöhe

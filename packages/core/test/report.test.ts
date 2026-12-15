@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG_PATH, computeEnvelope, computeMetrics, evaluate, loadCatalog, renderReport } from '../src/index.js';
+import { computeEnvelope, computeMetrics, evaluate, renderReport } from '../src/index.js';
+import { DEFAULT_CATALOG_PATH, loadCatalog } from '../src/node.js';
 import { goodStair, officeCtx } from './fixtures.js';
 
 describe('renderReport', () => {

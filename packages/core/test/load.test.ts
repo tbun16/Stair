@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG_PATH, loadCatalog, parseCatalog } from '../src/index.js';
+import { parseCatalog } from '../src/index.js';
+import { DEFAULT_CATALOG_PATH, loadCatalog } from '../src/node.js';
 
 describe('rule catalogue', () => {
   it('loads and validates the BW office catalogue', () => {

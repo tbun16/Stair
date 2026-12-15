@@ -36,7 +36,7 @@ function formatLimit(metric: string, min?: number, max?: number): string {
 }
 
 /** Facts visible to rule conditions: derived context, stair role and all metrics. */
-export function buildFacts(ctx: ProjectContext, role: StairRole, metrics?: Metrics): Facts {
+export function buildFacts(ctx: ProjectContext, role: StairRole, metrics?: Partial<Metrics>, stairFacts?: Facts): Facts {
   const facts: Facts = {
     use: ctx.input.use,
     buildingClass: ctx.buildingClass,
@@ -50,6 +50,7 @@ export function buildFacts(ctx: ProjectContext, role: StairRole, metrics?: Metri
   if (metrics) {
     for (const [k, v] of Object.entries(metrics)) facts[k] = v as FactValue | undefined;
   }
+  if (stairFacts) Object.assign(facts, stairFacts);
   return facts;
 }
 
@@ -97,7 +98,7 @@ function checkRule(rule: Rule, facts: Facts): Omit<CheckResult, 'ruleId' | 'titl
 
 /** Run every rule of the catalogue against one stair. */
 export function evaluate(catalog: RuleCatalog, ctx: ProjectContext, design: StairDesign, metrics = computeMetrics(design)): Evaluation {
-  const facts = buildFacts(ctx, design.role, metrics);
+  const facts = buildFacts(ctx, design.role, metrics, { construction: design.construction });
   const results: CheckResult[] = [];
   const notApplicable: string[] = [];
   const notValidAtDate: string[] = [];
@@ -136,8 +137,9 @@ export function evaluate(catalog: RuleCatalog, ctx: ProjectContext, design: Stai
 /**
  * Effective envelope: tightest min/max per metric over all applicable error-severity
  * range rules. Rules whose applicability cannot be decided from the given facts are skipped.
+ * Pass known stair facts (e.g. { occupantsServed }) to include rules that depend on them.
  */
-export function computeEnvelope(catalog: RuleCatalog, ctx: ProjectContext, role: StairRole, metrics?: Metrics): Envelope {
+export function computeEnvelope(catalog: RuleCatalog, ctx: ProjectContext, role: StairRole, metrics?: Partial<Metrics>): Envelope {
   const facts = buildFacts(ctx, role, metrics);
   const byId = new Map(catalog.rules.map((r) => [r.id, r]));
   // On equal values, a limit that must hold including tolerances is effectively stricter.
